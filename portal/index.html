@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="An interactive frontend showcase of fictional solar operations, using local sample data only." />
+    <meta name="theme-color" content="#071222" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>Orius Solar Showcase</title>
+    <link rel="icon" href="./assets/orius-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <noscript><p class="standalone-note">JavaScript is needed for local demo interactions. No account is required. <a href="./help.html">Read the demo scope</a>.</p></noscript>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+      <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol>
+      <symbol id="icon-box" viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></symbol>
+      <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v3c0 2 2 4 4 4h4c2 0 4 2 4 4v-1M6 7v2"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.2 2.5-5 6-5s5.5 1.8 6 5M16 5.5a3 3 0 0 1 0 5.8M17 15c2.2.4 3.5 2 4 5"/></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    </svg>
+    <section class="auth-view" id="welcome-view" aria-label="Welcome to the guest demo"></section>
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="brand-lockup"><img src="./assets/orius-mark.svg" alt="" class="brand-mark" /><div><strong>orius solar</strong><span>operations / showcase</span></div></div>
+        <div class="workspace-switcher"><span class="status-dot"></span><span>Fictional workspace</span><span class="mono">DEMO</span></div>
+        <nav class="nav-list" aria-label="Demo sections">
+          <p class="nav-label">Workspace</p>
+          <button class="nav-item is-active" data-route="overview"><svg><use href="#icon-grid"/></svg><span>Overview</span><kbd>01</kbd></button>
+          <button class="nav-item" data-route="warranties"><svg><use href="#icon-file"/></svg><span>Warranties</span><kbd>02</kbd></button>
+          <button class="nav-item" data-route="inventory"><svg><use href="#icon-box"/></svg><span>Inventory</span><kbd>03</kbd></button>
+          <button class="nav-item" data-route="traceability"><svg><use href="#icon-route"/></svg><span>Traceability</span><kbd>04</kbd></button>
+          <p class="nav-label nav-label-admin">Simulation</p>
+          <button class="nav-item" data-route="users"><svg><use href="#icon-users"/></svg><span>Demo operators</span><kbd>05</kbd></button>
+          <button class="nav-item" data-route="permissions"><svg><use href="#icon-lock"/></svg><span>Permissions</span><kbd>06</kbd></button>
+        </nav>
+        <div class="sidebar-bottom"><div class="safety-note"><span class="note-mark">i</span><div><strong>Fictional data only</strong><p>No business service or real account is connected.</p></div></div><a class="portfolio-link" href="./help.html"><span>About this demo</span><svg><use href="#icon-external"/></svg></a></div>
+      </aside>
+      <main class="main-content" id="main-content">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg><use href="#icon-menu"/></svg></button>
+          <div class="breadcrumbs"><span>Demo</span><span>/</span><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-actions"><label class="role-preview" for="role-preview"><span>Simulate role</span><select id="role-preview" aria-describedby="role-preview-hint"></select></label><span id="role-preview-hint" class="sr-only">A local interface preview, not access to real accounts.</span><div class="user-menu" id="user-menu"><button class="avatar" id="user-menu-button" aria-label="Open demo menu" aria-expanded="false" aria-controls="user-menu-panel">DV</button><div class="user-menu-panel" id="user-menu-panel"><strong>Demo visitor</strong><span id="user-role">Administrator · local preview</span><button id="leave-demo" type="button">Back to welcome</button></div></div></div>
+        </header>
+        <div class="page-wrap">
+          <div class="demo-banner"><span class="banner-pulse"></span><strong>Frontend demonstration</strong><span>Fictional data only. Do not enter real information.</span><button id="reset-demo" class="text-button">Reset sample data</button></div>
+          <p class="storage-status" id="storage-status" role="status"></p>
+          <section id="app-view" aria-label="Current demo section"></section>
+        </div>
+      </main>
+    </div>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

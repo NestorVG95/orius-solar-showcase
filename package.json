@@ -1,0 +1,16 @@
+{
+  "name": "orius-solar-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static frontend demonstration with synthetic local records.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e:ci": "node scripts/e2e-ci.mjs",
+    "build:ci": "node scripts/prepare-pages.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
