@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a reproducible problem in the isolated portfolio showcase.
+title: "fix: "
+labels: ["type:bug", "status:needs-review"]
+body:
+  - type: checkboxes
+    id: preflight_checks
+    attributes:
+      label: PreflightChecks
+      options:
+        - label: I searched existing issues and found no duplicate.
+          required: true
+        - label: This report contains only synthetic examples and no real data or secrets.
+          required: true
+  - type: textarea
+    id: problem_description
+    attributes:
+      label: ProblemDescription
+      description: Describe the observed problem without sensitive information.
+    validations:
+      required: true
+  - type: textarea
+    id: steps_to_reproduce
+    attributes:
+      label: StepsToReproduce
+      description: Provide steps using synthetic data only.
+    validations:
+      required: true
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: ExpectedBehavior
+    validations:
+      required: true
+  - type: dropdown
+    id: affected_area
+    attributes:
+      label: AffectedArea
+      options:
+        - Interface and interaction
+        - Synthetic data and privacy
+        - Security
+        - Documentation
+        - CI and deployment
+        - Multiple areas
+    validations:
+      required: true

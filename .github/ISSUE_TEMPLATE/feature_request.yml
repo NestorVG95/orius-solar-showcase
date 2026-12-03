@@ -1,0 +1,43 @@
+name: Feature request
+description: Propose a change to the isolated portfolio showcase.
+title: "feat: "
+labels: ["type:feature", "status:needs-review"]
+body:
+  - type: checkboxes
+    id: preflight_checks
+    attributes:
+      label: PreflightChecks
+      options:
+        - label: I searched existing issues and found no duplicate.
+          required: true
+        - label: This request contains no real data, secrets, credentials, or production endpoints.
+          required: true
+        - label: I understand that implementation requires maintainer approval.
+          required: true
+  - type: textarea
+    id: problem_description
+    attributes:
+      label: ProblemDescription
+      description: Explain the user need and the current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: ProposedSolution
+      description: Describe the intended result and relevant tradeoffs.
+    validations:
+      required: true
+  - type: dropdown
+    id: affected_area
+    attributes:
+      label: AffectedArea
+      options:
+        - Interface and interaction
+        - Synthetic data and privacy
+        - Security
+        - Documentation
+        - CI and deployment
+        - Multiple areas
+    validations:
+      required: true
