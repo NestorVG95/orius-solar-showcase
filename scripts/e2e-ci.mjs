@@ -5,6 +5,7 @@ import { resolve, join, sep } from "node:path";
 import { spawn, execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { startDemoServer } from "./serve.mjs";
+import { artifactFiles } from "./contracts.mjs";
 
 if (process.env.GITHUB_ACTIONS !== "true") throw new Error("Browser E2E runs only in GitHub Actions. No local browser or build was started.");
 if (process.platform !== "linux") throw new Error("This E2E harness is limited to the standard Ubuntu GitHub runner.");
@@ -26,6 +27,12 @@ function command(method, params = {}) {
     const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 10000);
     pending.set(id, { accept, reject, timeout }); socket.send(JSON.stringify({ id, method, params }));
   });
+}
+function safeResourceDetails(request) {
+  try {
+    const url = new URL(request.url);
+    return { protocol: url.protocol, host: url.host, path: ["http:", "https:"].includes(url.protocol) ? url.pathname : "[non-HTTP resource redacted]", queryPresent: Boolean(url.search), type: request.type, initiator: request.initiator };
+  } catch { return { protocol: "[invalid URL redacted]", type: request.type, initiator: request.initiator }; }
 }
 async function until(expression, label) {
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -82,7 +89,7 @@ try {
   socket.addEventListener("message", (event) => {
     const message = JSON.parse(event.data);
     if (message.id && pending.has(message.id)) { const request = pending.get(message.id); pending.delete(message.id); clearTimeout(request.timeout); message.error ? request.reject(new Error(message.error.message)) : request.accept(message.result); }
-    if (message.method === "Network.requestWillBeSent") requests.push(message.params.request.url);
+    if (message.method === "Network.requestWillBeSent") requests.push({ url: message.params.request.url, type: message.params.type, initiator: message.params.initiator.type });
     if (message.method === "Runtime.exceptionThrown") exceptions.push(message.params.exceptionDetails.text);
   });
   await command("Network.enable"); await command("Runtime.enable"); await command("Page.enable");
@@ -119,7 +126,13 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
   assert.equal(exceptions.length, 0, "Unexpected browser exceptions occurred.");
   assert.ok(requests.length >= 5);
-  assert.ok(requests.every((url) => url.startsWith(local.url)), "Page requested a resource outside its own static base path.");
+  const allowedPaths = new Set([new URL(local.url).pathname, ...artifactFiles.map((file) => new URL(file, local.url).pathname)]);
+  const unexpected = requests.filter((request) => {
+    try { const url = new URL(request.url); return url.origin !== local.origin || !allowedPaths.has(url.pathname) || Boolean(url.search); }
+    catch { return true; }
+  });
+  if (unexpected.length) console.error("Network allowlist failure (queries, fragments, and credentials omitted):", JSON.stringify(unexpected.map(safeResourceDetails)));
+  assert.equal(unexpected.length, 0, "Page requested a resource outside its exact same-origin static file allowlist.");
   console.log(JSON.stringify({ result: "PASS", flows: ["guest entry", "sample warranty", "sample transfer", "synthetic operator", "policy enforcement", "reset", "search special characters", "corrupt storage recovery", "stored markup escaping", "responsive width"], pageRequests: requests.length, externalPageRequests: 0, browserExceptions: 0 }));
 } finally {
   for (const request of pending.values()) { clearTimeout(request.timeout); request.reject(new Error("CDP connection closed.")); }
