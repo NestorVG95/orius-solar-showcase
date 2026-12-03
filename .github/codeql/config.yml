@@ -1,0 +1,6 @@
+name: Static showcase analysis
+paths:
+  - portal
+  - scripts
+queries:
+  - uses: security-extended
