@@ -6,6 +6,7 @@ import { spawn, execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { startDemoServer } from "./serve.mjs";
 import { artifactFiles } from "./contracts.mjs";
+import { classifyResource } from "./network-policy.mjs";
 
 if (process.env.GITHUB_ACTIONS !== "true") throw new Error("Browser E2E runs only in GitHub Actions. No local browser or build was started.");
 if (process.platform !== "linux") throw new Error("This E2E harness is limited to the standard Ubuntu GitHub runner.");
@@ -90,6 +91,7 @@ try {
     const message = JSON.parse(event.data);
     if (message.id && pending.has(message.id)) { const request = pending.get(message.id); pending.delete(message.id); clearTimeout(request.timeout); message.error ? request.reject(new Error(message.error.message)) : request.accept(message.result); }
     if (message.method === "Network.requestWillBeSent") requests.push({ url: message.params.request.url, type: message.params.type, initiator: message.params.initiator.type });
+    if (["Network.webSocketCreated", "Network.webTransportCreated"].includes(message.method)) requests.push({ url: message.params.url, type: message.method, initiator: "transport" });
     if (message.method === "Runtime.exceptionThrown") exceptions.push(message.params.exceptionDetails.text);
   });
   await command("Network.enable"); await command("Runtime.enable"); await command("Page.enable");
@@ -126,14 +128,11 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
   assert.equal(exceptions.length, 0, "Unexpected browser exceptions occurred.");
   assert.ok(requests.length >= 5);
-  const allowedPaths = new Set([new URL(local.url).pathname, ...artifactFiles.map((file) => new URL(file, local.url).pathname)]);
-  const unexpected = requests.filter((request) => {
-    try { const url = new URL(request.url); return url.origin !== local.origin || !allowedPaths.has(url.pathname) || Boolean(url.search); }
-    catch { return true; }
-  });
-  if (unexpected.length) console.error("Network allowlist failure (queries, fragments, and credentials omitted):", JSON.stringify(unexpected.map(safeResourceDetails)));
+  const classified = requests.map((request) => ({ request, policy: classifyResource(request, { origin: local.origin, baseURL: local.url, files: artifactFiles }) }));
+  const unexpected = classified.filter(({ policy }) => !policy.allowed);
+  if (unexpected.length) console.error("Network allowlist failure (queries, fragments, and credentials omitted):", JSON.stringify(unexpected.map(({ request, policy }) => ({ ...safeResourceDetails(request), ...policy }))));
   assert.equal(unexpected.length, 0, "Page requested a resource outside its exact same-origin static file allowlist.");
-  console.log(JSON.stringify({ result: "PASS", flows: ["guest entry", "sample warranty", "sample transfer", "synthetic operator", "policy enforcement", "reset", "search special characters", "corrupt storage recovery", "stored markup escaping", "responsive width"], pageRequests: requests.length, externalPageRequests: 0, browserExceptions: 0 }));
+  console.log(JSON.stringify({ result: "PASS", flows: ["guest entry", "sample warranty", "sample transfer", "synthetic operator", "policy enforcement", "reset", "search special characters", "corrupt storage recovery", "stored markup escaping", "responsive width"], observedResources: requests.length, staticHttpRequests: classified.filter(({ policy }) => policy.kind === "network").length, embeddedImages: classified.filter(({ policy }) => policy.kind === "embedded").map(({ policy }) => ({ mime: policy.mime, bytes: policy.bytes })), externalNetworkRequests: 0, browserExceptions: 0 }));
 } finally {
   for (const request of pending.values()) { clearTimeout(request.timeout); request.reject(new Error("CDP connection closed.")); }
   pending.clear(); socket?.close();
